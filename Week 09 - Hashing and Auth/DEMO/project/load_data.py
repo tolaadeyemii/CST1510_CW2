@@ -66,6 +66,51 @@ def login_user(username, password, path=USERS_FILE):
                     break
     return False, "Wrong username or password."      # the same message for both problems, on purpose
 
+def connect_db(db_path=DB_PATH):
+    """Connect to the SQLite database and return the connection"""
+    conn = sqlite3.connect(db_path)
+    return conn
+
+def create_users_table(conn):
+    cursor = conn.cursor()
+    cursor.execute("""
+CREATE TABLE IF NOT EXISTS users (
+id INTEGER PRIMARY KEY AUTOINREMENT,
+username TEXT NOT NULL UNIQUE,
+password_hash TEXT NOT NULL
+)
+    """)
+    conn.commit()
+
+def add_user_to_db(conn, username, password_hash):
+    cursor = conn.cursr()
+    cursor.execute("iNSERT INTO users(username, password_hash) VALUES(?, ?)", (username, password_hash))
+    conn.commit()
+    return True, "User added to database"
+
+def register_user(conn, username, password):
+    """Add a new user. Returns (True or False, a message.)"""
+    hash = generate_hash(password)
+    add_user_to_db(conn, username, hash)
+    return True, "User registered successfully"
+
+def get_user_by_username(conn, username):
+    """Retrieve a user by username. Returns (id, username, password_hash) or None."""
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM users WHERE username = ?", (username,))
+    return cursor.fetchone()
+
+if __name__ == "__main__":
+    conn = connect_db()
+    print(login_user(conn, "Tola92"))
+
+
+
+
+
+
+
+
 
 def main():
     """A small menu to try it out."""
