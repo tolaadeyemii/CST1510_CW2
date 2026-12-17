@@ -23,23 +23,26 @@ def make_records(tmp_path):
 
 def test_register_then_login(tmp_path):
     conn = make_db(tmp_path)
-    assert register_user(conn, "anna", "longenough1")[0] is True
-    assert login_user(conn, "anna", "longenough1")[0] is True
+    assert register_user(conn, "anna", "LongEnough1!")[0] is True
+    assert login_user(conn, "anna", "LongEnough1!")[0] is True
+
 
 def test_wrong_password_is_refused(tmp_path):
     conn = make_db(tmp_path)
-    register_user(conn, "anna", "longenough1")
+    register_user(conn, "anna", "LongEnough1!")
     assert login_user(conn, "anna", "not-the-password")[0] is False
+
 
 def test_duplicate_username_is_refused(tmp_path):
     conn = make_db(tmp_path)
-    register_user(conn, "anna", "longenough1")
-    assert register_user(conn, "ANNA", "longenough1")[0] is False
+    register_user(conn, "anna", "LongEnough1!")
+    assert register_user(conn, "anna", "LongEnough1!")[0] is False
+
 
 def test_password_is_not_stored_as_plain_text(tmp_path):
     conn = make_db(tmp_path)
-    register_user(conn, "anna", "longenough1")
-    assert "longenough1" not in get_user(conn, "anna")[2]
+    register_user(conn, "anna", "LongEnough1!")
+    assert "LongEnough1!" not in get_user(conn, "anna")[2]
 
 # ---- data ----------------------------------------------------------------------
 

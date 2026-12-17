@@ -58,6 +58,34 @@ def delete_user(conn, username):
     conn.commit()
 
 
+class PasswordPolicy:
+    """Validates user passwords against length and character rules."""
+
+    def __init__(
+        self,
+        min_length: int = 8,
+        require_uppercase: bool = True,
+        require_digit: bool = True,
+        require_special: bool = True,
+    ):
+        self.min_length = min_length
+        self.require_uppercase = require_uppercase
+        self.require_digit = require_digit
+        self.require_special = require_special
+
+    def validate(self, password: str) -> tuple[bool, str]:
+        if len(password) < self.min_length:
+            return False, f"Password must be at least {self.min_length} characters long."
+        if self.require_uppercase and not any(ch.isupper() for ch in password):
+            return False, "Password must include at least one uppercase letter."
+        if self.require_digit and not any(ch.isdigit() for ch in password):
+            return False, "Password must include at least one number."
+        if self.require_special and not any(not ch.isalnum() for ch in password):
+            return False, "Password must include at least one special character (e.g. !@#$%)."
+        return True, "OK"
+
+DEFAULT_PASSWORD_POLICY = PasswordPolicy()
+
 # ---- register and log in (Week 9, now using the database) --------------------
 
 def register_user(conn, username, password):
@@ -65,10 +93,9 @@ def register_user(conn, username, password):
     username = username.strip()
     if username == "":
         return False, "Username cannot be empty."
-    if len(password) < 8:
-        return False, "Password must be at least 8 characters."
-    if not any(not ch.isalnum() for ch in password):
-        return False, "Password must include at least one special character (e.g. !@#$%)."
+    is_valid, policy_message = DEFAULT_PASSWORD_POLICY.validate(password)
+    if not is_valid:
+        return False, policy_message
     try:
         add_user(conn, username, generate_hash(password))
     except sqlite3.IntegrityError:          # the UNIQUE rule on username
