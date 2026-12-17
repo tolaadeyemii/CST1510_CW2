@@ -10,7 +10,7 @@ A multi page Streamlit app for exploring, filtering, managing, and analysing rep
 
 [Demo Video](https://link-to-video) 
 
-<img src="docs/screenshot-dashboard.png" alt="Dashboard screenshot" width="800">
+<img src="dashboard.png" alt="Dashboard screenshot" width="800">
 
 </div>
 
@@ -71,29 +71,35 @@ API_KEY = "your-key-here"
 3. Add, edit or delete records.
 4. Open the **Chat AI** page to ask questions about the data.
 
-<img src="docs/screenshot-login.png" alt="Login page" width="400"> <img src="docs/screenshot-chat.png" alt="Chat AI page" width="400">
+<img src="loginpage.png" alt="Login page" width="400"> <img src="AskAi.png" alt="Chat AI page" width="400">
 
 ## Project Structure
 
 ```text
 CST1510_CW2/
-├── main.py              # Streamlit entry point (login / home)
+├── main.py                  # Streamlit entry point (login / home)
 ├── pages/
-│   ├── 1_Data.py        # Data dashboard and CRUD
-│   └── 2_Chat_AI.py     # AI chat assistant
+│   ├── 1_Data.py            #Data table,filters,sorting and CSV download
+│   ├── 4_Ask_AI.py          # AI chat assistant (Groq API)
+│   ├── Dashboard.py         # Metrics, grouping and charts
+│   └── Manage.py            # Add, edit, and delete records (CRUD)
 ├── app_model/
-│   ├── db.py            # Database connection
-│   ├── schema.py        # Table definitions
-│   ├── users.py         # User registration and login
-│   └── records.py       # CRUD functions for records
-├── DATA/                # Raw data and SQLite file
-├── fetch_data.py        # Downloads data from the source
-├── load_data.py         # Cleans data and loads it into SQLite
-├── .streamlit/
-│   └── secrets.toml     # API keys (not committed)
-├── requirements.txt
-├── .gitignore
-└── README.md
+│   ├── ai.py                # AI summary builder and Groq API helper
+│   ├── db.py                # Database connection
+│   ├── records.py           # CRUD functions for records
+│   ├── schema.py            # Table definitions
+│   ├── session.py           # Session state and login checks
+│   └── users.py             # User registration and login
+├── DATA/                    # Raw data and SQLite database file
+├── fetch_data.py            # Downloads data from the GitHub API
+├── load_data.py             # Cleans data and loads it into SQLite
+├── requirements.txt         # Python dependencies
+├── .gitignore               # Ignores local and secret files
+├── AskAi.png                # Ask AI page screenshot
+├── dashboard.png            # Dashboard screenshot
+├── loginpage.png            # Login page screenshot
+└── README.md                # Project documentation
+
 ```
 
 ## Security
@@ -115,11 +121,14 @@ To deploy on **Streamlit Community Cloud**:
 
 ## Author
 
-**Your Name** · Student ID · [GitHub](https://github.com/your-username)
+Name: Adetola Adeyemi · M01112337 · [GitHub](https://github.com/tolaadeyemii/CST1510_CW2.git)
 Built for **CST1510**, Middlesex University.
 
 ## Acknowledgements
 
-- **Data:** *name and link to the data source*
+- **Data:** GitHub REST API — Python organisation repositories ("https://api.github.com/orgs/python/repos")
 - **Libraries:** [requests](https://docs.python-requests.org/en/latest/index.html),  [Streamlit](https://docs.streamlit.io/), [bcrypt](https://pypi.org/project/bcrypt/), [pandas](https://pandas.pydata.org/)
-- **Generative AI:** *state what you used it for, or "Not used"*
+- **Generative AI:** *state what you used it for, or "Not used"* 
+Used Gemini to help understand errors, debug issues and occasionally check how to explain my code clearly. Everything was tested in my own project and I can explain all the code submitted.
+
+

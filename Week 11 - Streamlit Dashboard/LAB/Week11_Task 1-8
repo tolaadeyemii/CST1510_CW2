@@ -1,0 +1,179 @@
+import streamlit as st
+
+st.set_page_config(page_title="Widget Demo", layout="wide")
+
+st.sidebar.title("Demo Sidebar")
+st.sidebar.write("Explore core Streamlit widgets and layout components.")
+
+st.title("Streamlit Core Widgets Demo")
+st.subheader("Interactive Inputs")
+
+name = st.text_input("Enter your name", value="Student")
+score = st.number_input("Enter a score", min_value=0, max_value=100, value=75)
+topic = st.selectbox("Choose a topic", ["SQL", "Streamlit", "APIs"])
+
+if st.button("Submit"):
+    st.success(f"Saved {name} ({topic}) with score {score}.")
+
+st.subheader("Metrics")
+col1, col2, col3 = st.columns(3)
+col1.metric("Current Score", score)
+col2.metric("Selected Topic", topic)
+col3.metric("Status", "Ready")
+
+st.write(f"Previewing inputs for **{name}**.")
+
+#Task 2
+
+state = {"logged_in": False, "username": None, "role": None}
+
+def simulate_login(name, role):
+    state["logged_in"] = True
+    state["username"] = name
+    state["role"] = role
+
+def simulate_logout():
+    state["logged_in"] = False
+    state["username"] = None
+    state["role"] = None
+
+print("Before login:", state)
+simulate_login("alice", "admin")
+print("After login:", state)
+simulate_logout()
+print("After logout:", state)
+
+#Task 3
+
+import streamlit as st
+
+st.set_page_config(page_title="Login", layout="centered")
+
+st.session_state.setdefault("logged_in", False)
+st.session_state.setdefault("username", None)
+st.session_state.setdefault("role", None)
+
+if st.session_state["logged_in"]:
+    st.switch_page("pages/1_Dashboard.py")
+
+USERS = {
+    "alice": {"password": "password123", "role": "admin"},
+    "bob": {"password": "password456", "role": "user"},
+}
+
+st.title("Sign In")
+
+with st.form("login_form"):
+    username = st.text_input("Username")
+    password = st.text_input("Password", type="password")
+    submitted = st.form_submit_button("Log In")
+
+if submitted:
+    user = USERS.get(username)
+    if user and user["password"] == password:
+        st.session_state["logged_in"] = True
+        st.session_state["username"] = username
+        st.session_state["role"] = user["role"]
+        st.switch_page("pages/1_Dashboard.py")
+    else:
+        st.error("Invalid credentials")
+
+#Task 4
+
+import pandas as pd
+import streamlit as st
+
+st.set_page_config(page_title="Dashboard", layout="wide")
+
+if not st.session_state.get("logged_in"):
+    st.warning("Please log in to view the dashboard.")
+    st.switch_page("Home.py")
+    st.stop()
+
+with st.sidebar:
+    st.write(f"Signed in as **{st.session_state['username']}**")
+    if st.button("Logout"):
+        st.session_state["logged_in"] = False
+        st.session_state["username"] = None
+        st.session_state["role"] = None
+        st.switch_page("Home.py")
+
+st.title("Incidents Dashboard")
+st.write(f"Welcome, **{st.session_state['username']}** (Role: `{st.session_state['role']}`).")
+
+incidents_df = pd.DataFrame(
+    [
+        {"severity": "High", "category": "Phishing", "status": "Open"},
+        {"severity": "Critical", "category": "Ransomware", "status": "Open"},
+        {"severity": "Low", "category": "Policy", "status": "Closed"},
+        {"severity": "Medium", "category": "Malware", "status": "Open"},
+    ]
+)
+
+total_count = len(incidents_df)
+open_count = int((incidents_df["status"] == "Open").sum())
+critical_count = int((incidents_df["severity"] == "Critical").sum())
+
+c1, c2, c3 = st.columns(3)
+c1.metric("Total Incidents", total_count)
+c2.metric("Open Incidents", open_count)
+c3.metric("Critical Incidents", critical_count)
+
+st.subheader("Incidents by Category")
+st.bar_chart(incidents_df["category"].value_counts())
+
+st.subheader("Incidents Table")
+st.dataframe(incidents_df, use_container_width=True)
+
+
+# Tasks 5–8
+
+import pandas as pd
+import streamlit as st
+
+st.set_page_config(page_title="Students", layout="wide")
+
+
+# Task 8: 
+@st.cache_data
+def load_students(path="DATA/students.csv"):
+    return pd.read_csv(path)
+
+
+st.title("Student Performance")
+
+df = load_students()
+
+# Task 6
+cities = ["All"] + sorted(df["city"].dropna().unique().tolist()) if "city" in df.columns else ["All"]
+selected_city = st.sidebar.selectbox("City", cities)
+
+min_grade = 0.0
+if "grade" in df.columns:
+    max_grade = float(df["grade"].max())
+    min_grade = st.sidebar.slider("Minimum Grade", min_value=0.0, max_value=max_grade, value=0.0)
+
+filtered_df = df.copy()
+if selected_city != "All" and "city" in filtered_df.columns:
+    filtered_df = filtered_df[filtered_df["city"] == selected_city]
+if "grade" in filtered_df.columns:
+    filtered_df = filtered_df[filtered_df["grade"] >= min_grade]
+
+# Tasks 5 and 7
+m1, m2, m3 = st.columns(3)
+m1.metric("Students", len(filtered_df))
+m2.metric("Average Grade", round(filtered_df["grade"].mean(), 2) if "grade" in filtered_df.columns and not filtered_df.empty else 0)
+m3.metric("Average Attendance", round(filtered_df["attendance"].mean(), 2) if "attendance" in filtered_df.columns and not filtered_df.empty else 0)
+
+# Task 7
+tab_table, tab_charts = st.tabs(["Table", "Charts"])
+
+with tab_table:
+    st.dataframe(filtered_df, use_container_width=True)
+
+with tab_charts:
+    if {"course", "grade"}.issubset(filtered_df.columns) and not filtered_df.empty:
+        avg_by_course = filtered_df.groupby("course")["grade"].mean()
+        st.bar_chart(avg_by_course)
+    else:
+        st.info("No course/grade data available to chart.")

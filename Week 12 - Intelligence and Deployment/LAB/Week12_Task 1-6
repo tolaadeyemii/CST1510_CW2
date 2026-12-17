@@ -1,0 +1,171 @@
+import os
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+
+# Task 1
+response = client.chat.completions.create(
+    model="gpt-4o-mini",
+    messages=[
+        {"role": "system", "content": "You are a helpful assistant."},
+        {"role": "user", "content": "In one sentence, what is SQL injection?"},
+    ],
+)
+print("Task 1 Reply:", response.choices[0].message.content)
+print("Task 1 Total Tokens:", response.usage.total_tokens)
+
+# Task 2
+messages = [
+    {"role": "system", "content": "You are a helpful cybersecurity expert."},
+    {"role": "user", "content": "How do attackers craft spear-phishing emails?"},
+    {"role": "assistant", "content": "Attackers tailor lures using public details and urgent pretexts."},
+    {"role": "user", "content": "What email controls help spot spoofed senders?"},
+]
+print(f"Task 2 Message count: {len(messages)}")
+for msg in messages:
+    print(f"  {msg['role']}: {msg['content'][:60]}")
+
+
+# Task 3
+def run_console_chat(system_prompt, ai_client):
+    history = [{"role": "system", "content": system_prompt}]
+    while True:
+        user_input = input("You: ").strip()
+        if user_input.lower() == "quit":
+            break
+        history.append({"role": "user", "content": user_input})
+        reply = ai_client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=history,
+        ).choices[0].message.content
+        history.append({"role": "assistant", "content": reply})
+        print(f"Assistant: {reply}\n")
+
+
+# Task 4
+DOMAIN_PROMPTS = {
+    "Cybersecurity": (
+        "You are a senior incident response analyst. Prioritize containment, evidence preservation, "
+        "and clear risk triage. Structure responses into: Triage Summary, Containment Steps, and Next Checks."
+    ),
+    "Data Science": (
+        "You are a data scientist and ML engineer. Prioritize data quality, leakage prevention, "
+        "and reproducible evaluation. Structure responses into: Data Assessment, Modelling Approach, and Validation."
+    ),
+    "IT Operations": (
+        "You are an IT operations lead. Prioritize service reliability, minimal downtime, and safe "
+        "change rollouts. Structure responses into: Impact Assessment, Action Plan, and Rollback Steps."
+    ),
+}
+for domain, prompt in DOMAIN_PROMPTS.items():
+    print(f"Task 4 [{domain}] prompt length: {len(prompt)} chars")
+
+
+# Task 5
+def build_incident_prompt(incident: dict) -> str:
+    return (
+        f"Analyze the following security incident:\n"
+        f"- ID: {incident['id']}\n"
+        f"- Severity: {incident['severity']}\n"
+        f"- Category: {incident['category']}\n"
+        f"- Status: {incident['status']}\n"
+        f"- Description: {incident['description']}\n\n"
+        "Provide:\n"
+        "1. Root cause analysis\n"
+        "2. Immediate containment actions (as bullet points)\n"
+        "3. Long-term prevention measures\n"
+        "4. Risk assessment (Low / Medium / High / Critical)"
+    )
+
+
+sample_incident = {
+    "id": 104,
+    "severity": "High",
+    "category": "Phishing",
+    "status": "Open",
+    "description": "Multiple finance employees clicked a fake SSO login link.",
+}
+incident_prompt = build_incident_prompt(sample_incident)
+print("Task 5 Prompt:\n", incident_prompt)
+
+incident_reply = client.chat.completions.create(
+    model="gpt-4o-mini",
+    messages=[
+        {"role": "system", "content": DOMAIN_PROMPTS["Cybersecurity"]},
+        {"role": "user", "content": incident_prompt},
+    ],
+)
+print("Task 5 Analysis:\n", incident_reply.choices[0].message.content)
+
+# Task 6
+
+import streamlit as st
+from openai import OpenAI
+
+st.set_page_config(page_title="AI Assistant", layout="wide")
+
+if not st.session_state.get("logged_in"):
+    st.warning("Please log in to use the AI Assistant.")
+    st.switch_page("Home.py")
+    st.stop()
+
+DOMAIN_PROMPTS = {
+    "Cybersecurity": (
+        "You are a senior incident response analyst. Prioritize containment, evidence preservation, "
+        "and clear risk triage. Structure responses into: Triage Summary, Containment Steps, and Next Checks."
+    ),
+    "Data Science": (
+        "You are a data scientist and ML engineer. Prioritize data quality, leakage prevention, "
+        "and reproducible evaluation. Structure responses into: Data Assessment, Modelling Approach, and Validation."
+    ),
+    "IT Operations": (
+        "You are an IT operations lead. Prioritize service reliability, minimal downtime, and safe "
+        "change rollouts. Structure responses into: Impact Assessment, Action Plan, and Rollback Steps."
+    ),
+}
+
+st.session_state.setdefault("ai_messages", [])
+
+with st.sidebar:
+    domain = st.selectbox("Domain", list(DOMAIN_PROMPTS.keys()))
+    st.metric("Messages", len(st.session_state["ai_messages"]))
+    if st.button("Clear Chat"):
+        st.session_state["ai_messages"] = []
+        st.rerun()
+
+st.title("AI Assistant")
+
+for msg in st.session_state["ai_messages"]:
+    with st.chat_message(msg["role"]):
+        st.markdown(msg["content"])
+
+prompt = st.chat_input("Ask a question...")
+if prompt:
+    st.session_state["ai_messages"].append({"role": "user", "content": prompt})
+    with st.chat_message("user"):
+        st.markdown(prompt)
+
+    api_key = st.secrets.get("OPENAI_API_KEY")
+    if not api_key:
+        st.error("Missing OPENAI_API_KEY in .streamlit/secrets.toml.")
+        st.stop()
+
+    client = OpenAI(api_key=api_key)
+    api_messages = [{"role": "system", "content": DOMAIN_PROMPTS[domain]}] + st.session_state["ai_messages"]
+
+    with st.chat_message("assistant"):
+        placeholder = st.empty()
+        full_reply = ""
+        stream = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=api_messages,
+            stream=True,
+        )
+        for chunk in stream:
+            delta = chunk.choices[0].delta.content or ""
+            full_reply += delta
+            placeholder.markdown(full_reply)
+
+    st.session_state["ai_messages"].append({"role": "assistant", "content": full_reply})

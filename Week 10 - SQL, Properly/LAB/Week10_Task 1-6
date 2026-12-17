@@ -1,0 +1,124 @@
+import sqlite3
+import pandas as pd
+
+# Task 1
+DB_PATH = "lab_week9.db"
+conn = sqlite3.connect(DB_PATH)
+cursor = conn.cursor()
+
+# Task 2
+cursor.execute("DROP TABLE IF EXISTS users")
+cursor.execute("""
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    role TEXT DEFAULT 'user'
+)
+""")
+conn.commit()
+
+
+# Task 3
+def add_user(conn, username, password_hash, role="user"):
+    with conn:
+        conn.execute(
+            "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
+            (username, password_hash, role),
+        )
+
+
+add_user(conn, "alice", "hash_alice", "admin")
+add_user(conn, "bob", "hash_bob", "user")
+add_user(conn, "charlie", "hash_charlie", "user")
+
+
+# Task 4
+def get_all_users(conn):
+    cur = conn.cursor()
+    cur.execute("SELECT id, username, password_hash, role FROM users")
+    return cur.fetchall()
+
+
+def get_user(conn, username):
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT id, username, password_hash, role FROM users WHERE username = ?",
+        (username,),
+    )
+    return cur.fetchone()
+
+
+print("All users after insert:", get_all_users(conn))
+print("Single user 'alice':", get_user(conn, "alice"))
+print("Missing user 'zoe':", get_user(conn, "zoe"))
+
+
+# Task 5
+def update_role(conn, username, new_role):
+    with conn:
+        conn.execute(
+            "UPDATE users SET role = ? WHERE username = ?",
+            (new_role, username),
+        )
+
+
+def delete_user(conn, username):
+    with conn:
+        conn.execute("DELETE FROM users WHERE username = ?", (username,))
+
+
+update_role(conn, "bob", "moderator")
+delete_user(conn, "charlie")
+print("Remaining users after update/delete:", get_all_users(conn))
+
+
+# Task 6
+def get_user_unsafe(conn, username):
+    query = f"SELECT id, username, password_hash, role FROM users WHERE username = '{username}'"
+    cur = conn.cursor()
+    cur.execute(query)
+    return cur.fetchall()
+
+
+print("Unsafe lookup 'alice':", get_user_unsafe(conn, "alice"))
+print("Unsafe injection \"' OR '1'='1\":", get_user_unsafe(conn, "' OR '1'='1"))
+# Parameterised queries bind inputs as literal values rather than SQL syntax,
+# preventing attackers from altering query logic with quotes or boolean conditions.
+
+
+# Task 7
+sample_df = pd.DataFrame(
+    [
+        {
+            "incident_id": 1,
+            "severity": "High",
+            "category": "Phishing",
+            "status": "Open",
+            "description": "Credential harvesting email reported by staff",
+        },
+        {
+            "incident_id": 2,
+            "severity": "Critical",
+            "category": "Ransomware",
+            "status": "Investigating",
+            "description": "Encrypted file alert on isolated workstation",
+        },
+        {
+            "incident_id": 3,
+            "severity": "Low",
+            "category": "Policy",
+            "status": "Closed",
+            "description": "Unapproved USB device plugged into lab PC",
+        },
+    ]
+)
+sample_df.to_csv("sample_incidents.csv", index=False)
+
+loaded_csv_df = pd.read_csv("sample_incidents.csv")
+loaded_csv_df.to_sql("cyber_incidents", conn, if_exists="replace", index=False)
+
+queried_df = pd.read_sql("SELECT * FROM cyber_incidents", conn)
+print("Queried cyber_incidents table:\n", queried_df)
+
+conn.close()
