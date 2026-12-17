@@ -1,8 +1,9 @@
 <div align="center">
 
-# Project Name
+# Python GitHub Repos Explorer
 
 **One-line description of what the app does and who it is for.**
+A multi page Streamlit app for exploring, filtering, managing, and analysing repositories from the Python organisation on GitHub. It is built for coursework users who want account login, interactive data tables and charts, record editing, and an AI assistant to ask questions about the dataset.
 
 [![Python](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/built%20with-Streamlit-ff4b4b.svg)](https://streamlit.io/)
@@ -19,13 +20,15 @@
 
 Two or three sentences: the problem the app solves, who it is for, and the data set it uses (with its source).
 
+This app helps users browse, filter, chart, and manage Python organisation repository data in one place instead of digging through raw exports manually. It is built for CST1510 coursework users who want account login, interactive data tables and charts, record editing, and an AI assistant to ask questions about the dataset. It uses GitHub repository data fetched and loaded into SQLite.
+
 ## Features
 
-- **Secure login** – registration and sign-in with bcrypt-hashed passwords
-- **SQLite database** – full CRUD using parameterised queries
+- **Secure login** – registration and sign-in with bcrypt-hashed passwords and session state checks
+- **SQLite database** – full CRUD using parameterised queries and column validation
 - **Data page** – filters, metrics and charts built with Streamlit
-- **AI chat page** – ask questions about the data using *(name the AI service)*
-- **External data** – fetched and loaded automatically from *(API / CSV / web)*
+- **AI chat page** – ask questions about the data using the groq api
+- **External data** – fetched via fetch_data.py and loaded into SQLite via 'load_data.py'
 
 ## Tech Stack
 
@@ -36,7 +39,7 @@ Two or three sentences: the problem the app solves, who it is for, and the data 
 | Database | SQLite |
 | Security | bcrypt, Streamlit secrets |
 | Data | pandas, requests |
-| AI | *(e.g. OpenAI / Gemini API)* |
+| AI | Groq API |
 
 ## Getting Started
 
