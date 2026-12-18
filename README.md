@@ -8,7 +8,7 @@ A multi page Streamlit app for exploring, filtering, managing, and analysing rep
 [![Python](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/built%20with-Streamlit-ff4b4b.svg)](https://streamlit.io/)
 
-[Demo Video](https://link-to-video) 
+[Demo Video](https://www.loom.com/share/77420986b3d8420fae18b93c8b6b5c63) 
 
 <img src="dashboard.png" alt="Dashboard screenshot" width="800">
 
